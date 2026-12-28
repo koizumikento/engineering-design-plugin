@@ -54,7 +54,7 @@ class ReleaseValidationTests(unittest.TestCase):
             msg=f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
         )
         self.assertIn("5 skills", completed.stdout)
-        self.assertIn("plugin 2.3.0", completed.stdout)
+        self.assertIn("plugin 2.4.0", completed.stdout)
 
     def test_ci_has_read_only_permissions_and_frozen_sync(self) -> None:
         workflow = (

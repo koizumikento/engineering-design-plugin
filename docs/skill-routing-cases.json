@@ -161,6 +161,34 @@
         "spec-writing"
       ],
       "reason": "ソフトウェアの配色は対象外。"
+    },
+    {
+      "id": "solidcraft-edit",
+      "prompt": "SolidCraftの開いているモデルをMCPで編集し、別名保存してSTEPでも検証して。",
+      "expect": [
+        "mechanical-cad"
+      ],
+      "reject": [
+        "circuit-design",
+        "integration",
+        "pcb-design",
+        "spec-writing"
+      ],
+      "reason": "既存のネイティブ設計を扱う。"
+    },
+    {
+      "id": "solidcraft-fit",
+      "prompt": "SolidCraftにリンクしたKiCad基板の板厚と筐体の底面隙間を確認して。更新はしないで。",
+      "expect": [
+        "integration"
+      ],
+      "reject": [
+        "circuit-design",
+        "mechanical-cad",
+        "pcb-design",
+        "spec-writing"
+      ],
+      "reason": "既存の基板と筐体の適合確認を扱う。"
     }
   ]
 }

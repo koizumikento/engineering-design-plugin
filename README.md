@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/koizumikento/engineering-design-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/koizumikento/engineering-design-plugin/actions/workflows/ci.yml)
 
-自然言語の要望を、検証可能な仕様、build123d機械モデル、SKiDL/KiCad回路、基板の配置・配線と製造データ、PCB・筐体統合チェックへつなぐCodex向けスキル集です。
+自然言語の要望を、検証可能な仕様、SolidCraft・build123dの機械モデル、SKiDL/KiCad回路、基板の配置・配線と製造データ、PCB・筐体統合チェックへつなぐCodex向けスキル集です。
 
 `skills/` が唯一の運用正本です。各 `SKILL.md` は中核ワークフロー、`references/` は必要時だけ読む技術資料、`agents/openai.yaml` はUIメタデータを保持します。
 
@@ -11,7 +11,7 @@
 | Skill | 主な責務 | 主な成果物 |
 |---|---|---|
 | `spec-writing` | 要求抽出、ID、根拠、interface、検証計画 | `specs/*.md` |
-| `mechanical-cad` | build123d部品・アセンブリ、STEP-first検証 | `.py`, STEP, STL, PNG, JSON report |
+| `mechanical-cad` | SolidCraftのMCP操作・設計、build123d設計と独立STEP検査 | `.sc`, `.py`, STEP, STL, PNG, JSON report |
 | `circuit-design` | SKiDL回路、BOM/ERC、KiCad 9/10、任意simulation | `.py`, BOM, ERC, `.kicad_sch`, simulation |
 | `pcb-design` | KiCadの部品配置・配線、DRC、製造データの準備 | `.kicad_pcb`, DRC, Gerber, Excellon |
 | `integration` | PCB・筐体の座標、取付、開口、envelope整合 | integration report |
@@ -78,7 +78,7 @@ codex plugin add engineering-design@engineering-design
 
 Plugin Directoryで `Engineering Design` をinstallまたは再installし、新しいtaskで更新後のskillsを試してください。
 
-Plugin versionは2.3.0です。Python helper projectの0.3.0とは役割が異なり、`scripts/validate_release.py`がmanifest、marketplace、skill source-of-truthをまとめて検証します。
+Plugin versionは2.4.0です。Python helper projectの0.3.0とは役割が異なり、`scripts/validate_release.py`がmanifest、marketplace、skill source-of-truthをまとめて検証します。
 
 ## Workflow
 
@@ -97,6 +97,29 @@ Templates:
 - `templates/spec/integrated-spec.md`
 
 ### 2. Mechanical CAD
+
+新しい編集可能な筐体・部品にはSolidCraftを優先します。既存設計は指定された環境と正本を維持します。SolidCraftの正本は `.sc`、build123dはPythonです。STEPを介して設計履歴やパラメータを復元できるとは限りません。
+
+#### SolidCraftとCodex
+
+SolidCraft 0.75.0を想定しています。プラグインはMCP登録やPC設定を自動で変更しません。導入済みのCLIと登録状況を確認し、必要な場合のみ対象PCで設定します。
+
+```bash
+solidcraft-cli --version
+codex mcp get solidcraft
+```
+
+登録例では既存の専用作業フォルダを絶対パスで指定します。WindowsでPATH反映前なら `solidcraft-cli` を実行ファイルの絶対パスに置き換えます。許可フォルダ内の隠しファイルも対象になるため、範囲は設計データに絞ります。
+
+```bash
+codex mcp add solidcraft -- solidcraft-cli mcp --compact --allow-path "/absolute/path/to/cad" --require-allow-path
+```
+
+新しいセッションで `inspect_design` を呼び出し、対象ドキュメントを確認します。デスクトップで共同編集する場合はアプリの設定で「Let AI agents connect」を有効にするか、その起動に限り `solidcraft --control 27878` を使用します。アプリを先に起動し、接続後に開いている設計と一致することを確認します。画面なしでの実行、コマンドの例、保存後の検査は[SolidCraft手順](skills/mechanical-cad/references/solidcraft.md)を参照してください。
+
+回路基板のリンク更新と干渉検査は[統合手順](skills/integration/references/geometry-checks.md)に従います。基板の原点、上下面、板厚、部品モデルが一致していることを確認します。
+
+#### build123d
 
 ```bash
 uv run python -m py_compile input.py
@@ -229,7 +252,7 @@ Examplesは教育・回帰用であり、部品値、開口、IP表現、製造�
 - `docs/decisions/STR-229-build123d-unification.md`: build123d単一基盤の最終decision
 - `docs/decisions/STR-232-assembly-routing.md`: superseded用途別routing decision
 
-STR-228/STR-231のPoCは過去の比較evidenceとしてproduction workflowから隔離したまま保持します。productionはrootのbuild123d runtimeと`scripts/cad_runner.py`だけを使用します。
+STR-228/STR-231のPoCは過去の比較evidenceとしてproduction workflowから隔離したまま保持します。Python設計はrootのbuild123d runtimeと`scripts/cad_runner.py`を使用し、SolidCraftのネイティブ設計は別経路で検査します。
 
 ## Validation and release gate
 
