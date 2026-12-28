@@ -76,24 +76,20 @@ def extract_row_value(content: str, label: str) -> Optional[str]:
 def parse_scalar(value: Optional[str]) -> Optional[float]:
     if not value:
         return None
-    match = re.search(NUMBER, value)
-    return float(match.group(0)) if match else None
+    match = re.fullmatch(rf"\s*({NUMBER})\s*(?:mm)?\s*", value, re.I)
+    return float(match.group(1)) if match else None
 
 
 def parse_dimensions(value: Optional[str], count: int) -> Tuple[Optional[float], ...]:
-    if not value:
-        return tuple([None] * count)
-    values = [float(item) for item in re.findall(NUMBER, value)]
-    if len(values) < count:
-        return tuple([None] * count)
-    return tuple(values[:count])
+    values = tuple(parse_scalar(part) for part in re.split("[xX×]", value or ""))
+    return values if len(values) == count and None not in values else (None,) * count
 
 
 def parse_points(value: Optional[str]) -> List[Tuple[float, float]]:
-    if not value:
+    point = rf"\(\s*({NUMBER})\s*,\s*({NUMBER})\s*\)"
+    if not value or not re.fullmatch(rf"\s*{point}(?:\s*,\s*{point})*\s*(?:mm)?\s*", value, re.I):
         return []
-    pattern = re.compile(rf"\(\s*({NUMBER})\s*,\s*({NUMBER})\s*\)")
-    return [(float(x), float(y)) for x, y in pattern.findall(value)]
+    return [(float(x), float(y)) for x, y in re.findall(point, value)]
 
 
 def parse_max_height_table(content: str) -> Optional[float]:
@@ -201,6 +197,11 @@ def check_pcb_clearance(
     if None in (pcb.width, pcb.depth, enclosure.internal_width, enclosure.internal_depth):
         return CheckResult("基板外周クリアランス", "NOT_EVALUATED", "外形寸法が不足しています")
 
+    sizes = (pcb.width, pcb.depth, enclosure.internal_width, enclosure.internal_depth)
+    if any(not math.isfinite(x) or x <= 0 for x in sizes) or (
+        required is not None and (not math.isfinite(required) or required < 0)
+    ):
+        return CheckResult("基板外周クリアランス", "ERROR", "外形寸法または必要クリアランスが不正です")
     width_gap = (enclosure.internal_width - pcb.width) / 2
     depth_gap = (enclosure.internal_depth - pcb.depth) / 2
     minimum_gap = min(width_gap, depth_gap)
@@ -231,6 +232,10 @@ def check_height_clearance(
             "基板厚、最大部品高、ボス高、または筐体内高が不足しています",
         )
 
+    if any(x is not None and (not math.isfinite(x) or x < 0) for x in (*values, required)) or (
+        pcb.thickness == 0 or enclosure.internal_height == 0
+    ):
+        return CheckResult("上面クリアランス", "ERROR", "高さ、基板厚または必要クリアランスが不正です")
     gap = enclosure.internal_height - (
         enclosure.boss_height + pcb.thickness + pcb.max_component_height
     )
@@ -294,14 +299,41 @@ def check_mounting_holes(
             {"pcb_hole_count": len(pcb.mounting_holes), "boss_count": len(enclosure.boss_positions)},
         )
 
-    unmatched = list(enclosure.boss_positions)
-    offsets: List[float] = []
-    for hole in pcb.mounting_holes:
-        nearest = min(unmatched, key=lambda boss: ((hole[0] - boss[0]) ** 2 + (hole[1] - boss[1]) ** 2) ** 0.5)
-        offset = ((hole[0] - nearest[0]) ** 2 + (hole[1] - nearest[1]) ** 2) ** 0.5
-        offsets.append(offset)
-        unmatched.remove(nearest)
+    holes, bosses = pcb.mounting_holes, enclosure.boss_positions
+    if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
+        return CheckResult("取付位置", "ERROR", "取付位置許容差が不正です")
+    for points in (holes, bosses):
+        if len(set(map(tuple, points))) != len(points) or any(
+            len(point) != 2 or not all(map(math.isfinite, point)) for point in points
+        ):
+            return CheckResult("取付位置", "ERROR", "座標に重複または不正な値があります")
 
+    # Reassign an earlier pair if its nearest boss is the only fit for another hole.
+    distances = [[math.dist(h, b) for b in bosses] for h in holes]
+    order = [sorted(range(len(bosses)), key=row.__getitem__) for row in distances]
+    owner = {}
+
+    def assign(i, seen):
+        for j in order[i]:
+            if j in seen or (tolerance is not None and distances[i][j] > tolerance):
+                continue
+            if j not in owner:
+                owner[j] = i
+                return True
+        if tolerance is not None:
+            for j in order[i]:
+                if j not in seen and distances[i][j] <= tolerance:
+                    seen.add(j)
+                    if assign(owner[j], seen):
+                        owner[j] = i
+                        return True
+        return False
+
+    for i in range(len(holes)):
+        if not assign(i, set()):
+            return CheckResult("取付位置", "FAIL", "許容差内で取付穴とボスが一対一に対応しません",
+                               {"distances_mm": distances, "tolerance_mm": tolerance})
+    offsets = [distances[i][j] for j, i in sorted(owner.items(), key=lambda pair: pair[1])]
     max_offset = max(offsets)
     details = {"offsets_mm": offsets, "max_offset_mm": max_offset, "tolerance_mm": tolerance}
     if tolerance is None:
@@ -311,8 +343,6 @@ def check_mounting_holes(
             "最近傍の公称位置差を算出しましたが、許容差が未定義です",
             details,
         )
-    if max_offset > tolerance:
-        return CheckResult("取付位置", "FAIL", "公称位置差が取付位置許容差を超えます", details)
     details["assumption"] = "both coordinate lists are already transformed into the same frame"
     return CheckResult(
         "取付位置",

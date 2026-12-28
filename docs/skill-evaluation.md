@@ -1,8 +1,16 @@
 # Skill behavior evaluation
 
-The four skills have 16 representative/boundary requests in `skills/<name>/evals/evals.json`:
+The five skills have 20 representative/boundary requests in `skills/<name>/evals/evals.json`:
 the original 12 plus read-only STEP inspection, repair through completion,
-BOM/ERC-only work, and partial specification updates.
+BOM/ERC-only work, partial specification updates, and four PCB cases covering
+missing design inputs, DRC, absent tooling and multilayer output scope.
+
+Run `uv run --frozen python -m unittest discover -s tests` after syncing both
+locked environments. The board tests use synthetic reports and plots. With
+KiCad 10 on PATH, an additional test checks a synthetic two-layer project
+through the real CLI. Record a skip when unavailable. The CI test suite does
+not execute the language-model prompts.
+
 The prompts are self-contained; `files` is reserved for actual supplied input files,
 relative to that skill directory. Assertions describe outcomes rather than exact
 wording. Generated artifacts belong in an isolated output directory, not in the
@@ -15,7 +23,7 @@ an evaluation result.
 
 ## Routing comparison
 
-Use [skill-routing-cases.json](skill-routing-cases.json) for the nine routing
+Use [skill-routing-cases.json](skill-routing-cases.json) for the twelve routing
 boundaries. `expect` is an ordered list; an empty list with `no_skill: true`
 intentionally selects no skill. `reject` names nearby skills that must not be selected. Each skill has
 positive and rejection coverage. The release validator checks these invariants.

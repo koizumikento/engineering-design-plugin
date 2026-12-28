@@ -1,0 +1,7 @@
+(kicad_pcb (version 20240108) (generator "pcbnew")
+ (general (thickness 1.6))
+ (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (38 "B.Mask" user)(39 "F.Mask" user)(44 "Edge.Cuts" user))
+ (setup (pad_to_mask_clearance 0))
+ (footprint "" (layer "F.Cu")(at 15 15)(attr board_only exclude_from_pos_files exclude_from_bom)(pad "" np_thru_hole circle (at 0 0)(size 2 2)(drill 2)(layers "*.Cu" "*.Mask")))(gr_rect (start 10 10)(end 30 30)(stroke (width 0.05)(type default))(fill none)(layer "Edge.Cuts"))
+ (gr_circle (center 20 20)(end 22 20)(stroke (width 0.05)(type default))(fill none)(layer "F.SilkS"))
+)

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/koizumikento/engineering-design-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/koizumikento/engineering-design-plugin/actions/workflows/ci.yml)
 
-自然言語の要望を、検証可能な仕様、build123d機械モデル、SKiDL/KiCad回路、PCB・筐体統合チェックへつなぐCodex向けスキル集です。
+自然言語の要望を、検証可能な仕様、build123d機械モデル、SKiDL/KiCad回路、基板の配置・配線と製造データ、PCB・筐体統合チェックへつなぐCodex向けスキル集です。
 
 `skills/` が唯一の運用正本です。各 `SKILL.md` は中核ワークフロー、`references/` は必要時だけ読む技術資料、`agents/openai.yaml` はUIメタデータを保持します。
 
@@ -13,6 +13,7 @@
 | `spec-writing` | 要求抽出、ID、根拠、interface、検証計画 | `specs/*.md` |
 | `mechanical-cad` | build123d部品・アセンブリ、STEP-first検証 | `.py`, STEP, STL, PNG, JSON report |
 | `circuit-design` | SKiDL回路、BOM/ERC、KiCad 9/10、任意simulation | `.py`, BOM, ERC, `.kicad_sch`, simulation |
+| `pcb-design` | KiCadの部品配置・配線、DRC、製造データの準備 | `.kicad_pcb`, DRC, Gerber, Excellon |
 | `integration` | PCB・筐体の座標、取付、開口、envelope整合 | integration report |
 
 設計値は承認済み仕様、メーカー一次資料、現行規格、工程能力の順に根拠を持たせます。genericな肉厚、穴径、開口、pull-up、decoupling値を規格値として扱いません。
@@ -77,7 +78,7 @@ codex plugin add engineering-design@engineering-design
 
 Plugin Directoryで `Engineering Design` をinstallまたは再installし、新しいtaskで更新後のskillsを試してください。
 
-Plugin versionは2.2.1です。Python helper projectの0.3.0とは役割が異なり、`scripts/validate_release.py`がmanifest、marketplace、skill source-of-truthをまとめて検証します。
+Plugin versionは2.3.0です。Python helper projectの0.3.0とは役割が異なり、`scripts/validate_release.py`がmanifest、marketplace、skill source-of-truthをまとめて検証します。
 
 ## Workflow
 
@@ -150,7 +151,18 @@ uv run python skills/circuit-design/scripts/pyspice_sim.py input.py -o outputs/ 
 
 Simulationは使用modelとscenarioの範囲だけを立証します。MPN、pin mapping、model revision、corner、acceptance criterionを記録してください。
 
-### 4. PCB-enclosure integration
+### 4. PCB design
+
+KiCad 10でプロジェクト一式を作業用に複製し、同名の基板・回路図・プロジェクトを揃えます。配置・配線は [基板設計手順](skills/pcb-design/references/layout.md) に従います。次のコマンドは既存基板を検査します。出力先は毎回新しい名前にします。
+
+```bash
+kicad-cli version
+uv run --frozen python skills/pcb-design/scripts/board_check.py work/board.kicad_pcb -o outputs/check
+```
+
+2層の生基板向けに製造データが必要なときは `--export` を指定します。DRC、未配線、回路図との不一致、KiCadの回路図ERCを確認し、指摘が残る場合は出力を止めます。`REVIEW_REQUIRED` は候補ファイルを用意できた段階です。[出力確認手順](skills/pcb-design/references/fabrication.md) に従って実際の各層、穴位置、除外設定、製造条件を照合してください。
+
+### 5. PCB-enclosure integration
 
 ```bash
 uv run python scripts/integration_checker.py specs/project-integrated-spec.md -o outputs/ --json --fail-on-fail
@@ -185,6 +197,7 @@ engineering-design-plugin/
 │   ├── spec-writing/
 │   ├── mechanical-cad/
 │   ├── circuit-design/
+│   ├── pcb-design/
 │   └── integration/
 ├── scripts/
 ├── templates/
@@ -224,12 +237,13 @@ PRと`main` pushでは、read-onlyのGitHub Actionsがlocked Python 3.11環境�
 
 ```bash
 uv sync --frozen
+uv sync --frozen --project pocs/build123d-migration
 uv run python scripts/sync_codex_plugin_package.py
 uv run python scripts/validate_release.py
 uv run python -m unittest discover -s tests
 ```
 
-4スキルの代表例・境界例は `skills/*/evals/evals.json` に保持します。旧版/新版の比較方法と証拠の記録は [スキル評価手順](docs/skill-evaluation.md) を参照してください。構造検証の成功だけで生成品質の改善を主張しません。
+5スキルの代表例・境界例は `skills/*/evals/evals.json` に保持します。旧版/新版の比較方法と証拠の記録は [スキル評価手順](docs/skill-evaluation.md) を参照してください。構造検証の成功だけで生成品質の改善を主張しません。
 
 ## References
 

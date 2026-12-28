@@ -1,0 +1,4 @@
+interface:
+  display_name: "PCB Design"
+  short_description: "Lay out, review and export KiCad printed circuit boards."
+  default_prompt: "Use $pcb-design to lay out or inspect the KiCad board and verify the requested fabrication outputs."

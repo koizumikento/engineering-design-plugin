@@ -2,9 +2,8 @@
 
 Read this reference when writing or repairing any mechanical CAD source.
 
-The runtime is pinned to 0.11.1. Stable documentation below was checked as
-0.11.1 on 2026-09-08. Check the displayed version before copying an API: `stable`
-can move. Use the [v0.11.1 documentation source](https://github.com/gumyr/build123d/tree/v0.11.1/docs)
+The runtime is pinned to 0.12.0. Check the displayed version before copying an API: `stable`
+can move. Use the [v0.12.0 documentation source](https://github.com/gumyr/build123d/tree/v0.12.0/docs)
 and the installed runtime when newer documentation differs. Do not use `latest`
 development APIs without a separately validated runtime upgrade.
 
@@ -101,7 +100,7 @@ uv run python scripts/cad_runner.py \
   <input.py> -o <outputs/> --report --fail-on-check
 ```
 
-The committed root runtime and lock require Python 3.11.x and build123d 0.11.1.
+The committed root runtime and lock require Python 3.11.x and build123d 0.12.0.
 
 The runner:
 

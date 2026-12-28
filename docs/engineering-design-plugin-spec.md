@@ -21,6 +21,7 @@ request / source artifacts
     -> requirements creation/update: spec-writing
     -> model/change/export/inspect: mechanical-cad
     -> logical circuit/ERC, requested schematic/analysis: circuit-design
+    -> placement, routing, DRC and fabrication plots: pcb-design
     -> PCB-enclosure interface checks: integration
 
 Use multiple skills only when the requested work crosses these boundaries.
@@ -136,6 +137,25 @@ visual review remain necessary; unavailable checks are `NOT_EVALUATED`.
 See `skills/circuit-design/references/kicad-workflow.md`. ERC errors in the logical
 runner preserve reports and exit with code 2.
 
+### `pcb-design`
+
+Use the approved schematic, project libraries, board outline, stack, constraints
+and component drawings for physical board work. Preserve the editable board,
+verify pad mapping, refill zones and check project rules, unconnected items and
+schematic parity. Keep original files intact for read-only requests.
+
+```bash
+uv run --frozen python skills/pcb-design/scripts/board_check.py work/board.kicad_pcb -o outputs/check
+```
+
+The KiCad 10 helper writes a report in a fresh directory. A missing schematic
+leaves parity unevaluated. Exit 2 indicates findings or missing export inputs.
+Tool or data failure must not produce a candidate. For requested fabrication,
+`--export` requires a same-stem project and schematic, no reported findings from DRC, parity or schematic ERC,
+two copper layers, both masks and legends, a profile and metric drill hits.
+Check the candidate visually, including drill alignment, exclusions and vendor
+requirements. Automated checks cannot authorize fabrication.
+
 ### `integration`
 
 Input:
@@ -154,7 +174,10 @@ Text screening:
 uv run python scripts/integration_checker.py specs/project-integrated-spec.md -o outputs/ --json --fail-on-fail
 ```
 
-The checker evaluates parsed nominal dimensions only, including separate upper
+The checker accepts decimal millimetres with optional mm suffix, dimensions
+separated by x or ×, and comma-separated coordinate pairs. Use separate fields
+for tolerances. A one-to-one hole match within tolerance is conditional on
+the shared coordinate frame. It checks nominal dimensions, including upper
 and lower component clearances. Missing lower-side height is not assumed zero.
 Static 3D solid minimum-gap/interference is available through
 `scripts/cad_inspect.py clearance` on a common-frame STEP assembly. It uses true
@@ -173,6 +196,7 @@ still require additional methods.
 | STEP | neutral mechanical exchange and integration geometry |
 | SKiDL Python | logical circuit definition |
 | KiCad schematic/project | readable ECAD review and PCB handoff |
+| KiCad PCB | editable physical layout and source for fabrication plots |
 | STL/3MF/DXF/SVG/PNG | purpose-specific derivatives |
 | JSON/CSV/plots/reports | verification evidence with stated scope |
 
@@ -186,7 +210,7 @@ Do not edit two supposed sources of truth independently. If generated KiCad or C
 - Label calculations and inferences separately from source facts.
 - Cite exact MPN documentation for pinout, footprint, thermal, stability, opening, and mating geometry.
 
-Current source families used by references include build123d 0.11.1 documentation,
+Current source families used by references include build123d 0.12.0 documentation,
 SKiDL 2.3.0 documentation, KiCad 9/10 docs, ngspice/PySpice docs, NASA Systems
 Engineering Handbook, and JSA/IEC official standards catalogs. Stable web aliases
 must be checked against the installed runtime and fixed release sources.
@@ -222,7 +246,7 @@ new evidence. Preserve unsupported checks as not evaluated.
 
 Before release, run the complete existing gate:
 
-1. run `uv sync --frozen`;
+1. run `uv sync --frozen` and `uv sync --frozen --project pocs/build123d-migration`;
 2. run `uv run python scripts/sync_codex_plugin_package.py`;
 3. run `uv run python scripts/validate_release.py`;
 4. run `uv run python -m unittest discover -s tests`;
@@ -231,8 +255,8 @@ Before release, run the complete existing gate:
 7. inspect generated reports/artifacts;
 8. review `git diff` for unintended copied workflow logic.
 
-The repository-local release validator is the CI source of truth for all four
-skill folders, relative Markdown links, plugin 2.2.1 manifests, marketplace
+The repository-local release validator is the CI source of truth for all five
+skill folders, relative Markdown links, plugin 2.3.0 manifests, marketplace
 sources, and exact synchronization of the packaged runtime files. It does not depend
 on a local Codex installation. GitHub Actions uses only `contents: read`,
 installs the frozen Python 3.11 environment, and runs the same validator and

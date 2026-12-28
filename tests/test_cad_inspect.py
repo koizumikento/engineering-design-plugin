@@ -3,22 +3,18 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_PYTHON = REPO_ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+RUNTIME_PYTHON = Path(sys.executable)
 INSPECT = REPO_ROOT / "scripts" / "cad_inspect.py"
 
 
-@unittest.skipUnless(
-    RUNTIME_PYTHON.is_file(),
-    "root build123d runtime is not synced",
-)
 class CadInspectTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -172,7 +168,7 @@ class CadInspectTests(unittest.TestCase):
 
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["artifact"]["units"], "mm")
-        self.assertEqual(payload["artifact"]["runtime"]["build123d"], "0.11.1")
+        self.assertEqual(payload["artifact"]["runtime"]["build123d"], "0.12.0")
         self.assertEqual(len(payload["occurrences"]), 1)
         self.assertEqual(len(payload["solids"]), 1)
         self.assertEqual(payload["solids"][0]["selector"], "#o1.s1")

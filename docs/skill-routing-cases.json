@@ -10,7 +10,8 @@
       "reject": [
         "mechanical-cad",
         "circuit-design",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "仕様作成は設計実装と分ける。"
     },
@@ -22,7 +23,8 @@
       ],
       "reject": [
         "mechanical-cad",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "部分的な要求変更をCAD変更と混同しない。"
     },
@@ -35,7 +37,8 @@
       "reject": [
         "spec-writing",
         "circuit-design",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "十分な寸法がある単体CAD。"
     },
@@ -47,7 +50,8 @@
       ],
       "reject": [
         "spec-writing",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "単独形状の検査でありPCB筐体適合ではない。"
     },
@@ -60,7 +64,8 @@
       "reject": [
         "mechanical-cad",
         "spec-writing",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "回路成果物だけを扱う。"
     },
@@ -73,7 +78,8 @@
       "reject": [
         "mechanical-cad",
         "spec-writing",
-        "integration"
+        "integration",
+        "pcb-design"
       ],
       "reason": "回路解析の依頼。"
     },
@@ -85,22 +91,24 @@
       ],
       "reject": [
         "spec-writing",
-        "circuit-design"
+        "circuit-design",
+        "pcb-design"
       ],
       "reason": "モデル作成でなく電気機械間の適合検証。"
     },
     {
       "id": "layout-only",
-      "no_skill": true,
       "prompt": "支給済みの回路図を使い、KiCad PCBの部品配置と配線だけを変更して。",
-      "expect": [],
+      "expect": [
+        "pcb-design"
+      ],
       "reject": [
         "spec-writing",
         "mechanical-cad",
         "circuit-design",
         "integration"
       ],
-      "reason": "PCB layoutは4スキルの担当外。"
+      "reason": "支給回路のまま配置と配線だけを扱う。"
     },
     {
       "id": "mixed",
@@ -111,9 +119,48 @@
       ],
       "reject": [
         "mechanical-cad",
-        "circuit-design"
+        "circuit-design",
+        "pcb-design"
       ],
       "reason": "要求定義の後に適合スクリーニング。"
+    },
+    {
+      "id": "pcb-check",
+      "prompt": "支給基板のDRCと未配線を確認して。設計データには触れないで。",
+      "expect": [
+        "pcb-design"
+      ],
+      "reject": [
+        "circuit-design",
+        "integration"
+      ],
+      "reason": "配線検査は基板設計の範囲。"
+    },
+    {
+      "id": "circuit-to-board",
+      "prompt": "回路図を修正してからKiCadで基板を引き直し、製造用データを出して。",
+      "expect": [
+        "circuit-design",
+        "pcb-design"
+      ],
+      "reject": [
+        "spec-writing"
+      ],
+      "reason": "論理回路の変更と物理配置が必要。"
+    },
+    {
+      "id": "unrelated",
+      "prompt": "USBキーボードのキー割り当てを変更するアプリの色だけ変更して。",
+      "no_skill": true,
+      "expect": [],
+      "reject": [
+        "circuit-design",
+        "integration",
+        "mechanical-cad",
+        "pcb-design",
+        "spec-writing"
+      ],
+      "reason": "ソフトウェアの配色は対象外。"
     }
   ]
 }

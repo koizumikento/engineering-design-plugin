@@ -13,7 +13,14 @@ def find_kicad_shared_support(version: int = 9) -> Path | None:
     symbol_dir = os.environ.get(f"KICAD{version}_SYMBOL_DIR") or os.environ.get("KICAD_SYMBOL_DIR")
     if symbol_dir and Path(symbol_dir).is_dir():
         return Path(symbol_dir).parent
-    candidates = [
+    candidates = []
+    cli = shutil.which("kicad-cli")
+    if cli:
+        prefix = Path(cli).resolve().parent.parent
+        if prefix.name == f"{version}.0":
+            candidates.append(prefix / "share" / "kicad")
+    candidates += [
+        Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "Programs" / "KiCad" / f"{version}.0" / "share" / "kicad",
         Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "KiCad" / f"{version}.0" / "share" / "kicad",
         Path("/usr/share/kicad"),
         Path("/usr/local/share/kicad"),

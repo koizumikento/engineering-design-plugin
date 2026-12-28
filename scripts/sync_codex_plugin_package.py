@@ -42,6 +42,9 @@ def main() -> None:
     for directory in PACKAGE_DIRECTORIES:
         replace_directory(directory)
     sync_runtime_scripts()
+    for directory in (PACKAGE_ROOT, PACKAGE_ROOT / ".codex-plugin"):
+        directory.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "plugin.json", directory / "plugin.json")
     for name in ROOT_FILES:
         shutil.copy2(REPO_ROOT / name, PACKAGE_ROOT / name)
     print(f"Synced Codex plugin package: {PACKAGE_ROOT}")
