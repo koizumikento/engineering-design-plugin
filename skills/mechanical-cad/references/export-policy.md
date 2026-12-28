@@ -2,6 +2,7 @@
 
 | 形式 | 主用途 | 正本性 | 検証上の注意 |
 |---|---|---|---|
+| SolidCraft `.sc` | パラメータ・履歴を保持して編集 | ネイティブ設計の正本 | 保存後に再読込し、STEPの寸法も独立検査 |
 | build123d `.py` | パラメトリック定義、再生成 | 設計ロジックの正本 | 依存版、入力、乱数/外部ファイルを固定 |
 | STEP/STP | CAD交換、統合、計測 | 中立形状の一次成果物 | parametric historyは保持しない。生成後に再importして検証 |
 | BREP/XBF/XML | OCCT/XCAF系の中間・詳細交換 | 用途限定 | 受け手の対応を確認 |
@@ -13,7 +14,7 @@
 ## Naming and metadata
 
 - ファイル名にproject/part名を含める。
-- reportへ生成元script、commit/revision、build123d/OCP version、単位、export設定を記録する。
+- reportへ生成元の設計・スクリプト、commit/revision、使用したSolidCraft・build123d/OCPの版、単位、export設定を記録する。
 - assemblyと単体partを混同しない。
 - 重要な派生成果物は再importまたは別viewerで開き、寸法とsolid数を確認する。
 

@@ -1,9 +1,15 @@
 # Skill behavior evaluation
 
-The five skills have 20 representative/boundary requests in `skills/<name>/evals/evals.json`:
-the original 12 plus read-only STEP inspection, repair through completion,
+The five skills have 23 representative/boundary requests in `skills/<name>/evals/evals.json`.
+These include the original 12 plus read-only STEP inspection, repair through completion,
 BOM/ERC-only work, partial specification updates, and four PCB cases covering
 missing design inputs, DRC, absent tooling and multilayer output scope.
+Three more cover native SolidCraft rebuilding, a missing live target and
+linked-board thickness discrepancies. With solidcraft-cli on PATH or the
+SOLIDCRAFT_CLI executable path set, the optional integration test builds the
+reference script, edits a saved copy, reimports STEP and checks rejection of
+the original width. Test actual MCP discovery and calls separately in a clean
+local session. Never exercise edits against an unrelated desktop document.
 
 Run `uv run --frozen python -m unittest discover -s tests` after syncing both
 locked environments. The board tests use synthetic reports and plots. With
@@ -23,7 +29,7 @@ an evaluation result.
 
 ## Routing comparison
 
-Use [skill-routing-cases.json](skill-routing-cases.json) for the twelve routing
+Use [skill-routing-cases.json](skill-routing-cases.json) for the fourteen routing
 boundaries. `expect` is an ordered list; an empty list with `no_skill: true`
 intentionally selects no skill. `reject` names nearby skills that must not be selected. Each skill has
 positive and rejection coverage. The release validator checks these invariants.

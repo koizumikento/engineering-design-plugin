@@ -74,12 +74,26 @@ Input:
 
 Outputs:
 
-- build123d Python for parts and assemblies
+- SolidCraft .sc or build123d Python for parts and assemblies
 - STEP primary neutral geometry
 - purpose-specific STL/3MF/DXF/SVG/PNG
 - CAD summary JSON
 
-Generation checks (read-only inspection does not regenerate the model):
+Prefer SolidCraft for new editable designs when available. Respect explicit
+engine choices and preserve existing masters. For MCP inspect the active
+document, backend, selection and unsaved state before any change. Live edits
+require the intended desktop target. For file work the CLI can edit a copy.
+
+Use `skills/mechanical-cad/references/solidcraft.md` for native modeling.
+The `skills/mechanical-cad/scripts/solidcraft_check.py` helper evaluates
+a saved .sc and exports a fresh STEP for independent build123d reimport.
+It checks closed body count, STEP validity, solid count, world bounds and
+specified dimensions. Feature, fit and manufacturing checks remain separate.
+Use dedicated project directories for MCP access. Installation and permissions
+belong to the host configuration.
+
+For build123d generation or independent STEP inspection use the corresponding
+commands below. Read-only inspection does not regenerate the model.
 
 ```bash
 uv run python scripts/cad_runner.py input.py -o outputs/ --report --fail-on-check
@@ -192,6 +206,7 @@ still require additional methods.
 | Artifact | Role |
 |---|---|
 | specification Markdown | requirements/interface baseline |
+| SolidCraft .sc | editable native timeline and parameters |
 | build123d Python | parametric mechanical definition |
 | STEP | neutral mechanical exchange and integration geometry |
 | SKiDL Python | logical circuit definition |
@@ -256,7 +271,7 @@ Before release, run the complete existing gate:
 8. review `git diff` for unintended copied workflow logic.
 
 The repository-local release validator is the CI source of truth for all five
-skill folders, relative Markdown links, plugin 2.3.0 manifests, marketplace
+skill folders, relative Markdown links, plugin 2.4.0 manifests, marketplace
 sources, and exact synchronization of the packaged runtime files. It does not depend
 on a local Codex installation. GitHub Actions uses only `contents: read`,
 installs the frozen Python 3.11 environment, and runs the same validator and

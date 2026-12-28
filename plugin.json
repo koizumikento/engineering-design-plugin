@@ -1,7 +1,7 @@
 {
   "name": "engineering-design",
-  "version": "2.3.0",
-  "description": "Engineering design skills for specification writing, mechanical CAD, circuit design, KiCad PCB layout, and system integration.",
+  "version": "2.4.0",
+  "description": "Engineering design skills for specification writing, SolidCraft and build123d CAD, circuit design, KiCad PCB layout, and system integration.",
   "author": {
     "name": "Koizumi Kento",
     "url": "https://github.com/koizumikento"
@@ -11,8 +11,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Engineering Design",
-    "shortDescription": "Specification writing, mechanical CAD, circuit design, KiCad PCB layout, and integration workflows.",
-    "longDescription": "Generate engineering specifications and run mechanical CAD, circuit design, KiCad PCB layout, and board-to-enclosure integration workflows from natural language requests.",
+    "shortDescription": "Specification writing, SolidCraft and build123d CAD, circuit design, KiCad PCB layout, and integration workflows.",
+    "longDescription": "Generate engineering specifications and run SolidCraft and build123d CAD, circuit design, KiCad PCB layout, and board-to-enclosure integration workflows from natural language requests.",
     "developerName": "Koizumi Kento",
     "category": "Productivity",
     "capabilities": [
@@ -21,7 +21,7 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Use this plugin for engineering specification writing, mechanical CAD, circuit design, KiCad PCB layout, and enclosure-PCB integration work."
+      "Use this plugin for engineering specification writing, SolidCraft and build123d CAD, circuit design, KiCad PCB layout, and enclosure-PCB integration work."
     ]
   }
 }

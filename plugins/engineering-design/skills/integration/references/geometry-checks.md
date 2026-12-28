@@ -4,6 +4,26 @@ Use a STEP assembly containing both sides of an interface. Resolve PCB origin,
 board top/bottom, Z direction, units, component models, and revision before measuring.
 Keep the text screening report and geometric evidence separate.
 
+## Linked KiCad geometry in SolidCraft
+
+Use mechanical-cad for .sc modeling. For a fit request inspect the existing link and record
+board revision, placements and requested clearances first. The desktop and CLI can insert
+a .kicad_pcb or the board matching a .kicad_pro. Check the installed schemas for
+`doc.open` or `file.insert_gerber`. Keep enclosure features outside the linked component.
+Inspect `component.links`. Only for an authorized update use `component.update_links`
+on the intended copy. The contents inside the linked component are replaced. Check
+updated, failed and unchanged links, warnings, holes, slots and transforms after refresh.
+
+Compare against the KiCad STEP for the same revision. Direct import can move the lower-left
+board corner to XY zero. Match datums and two non-collinear directions before comparing
+holes. Check substrate and total thickness, board top and bottom Z, model offsets and layer
+coverage independently. Never compensate a Z discrepancy by guessing an offset. Check the
+actual stack and export options. Report affected clearances as NOT_EVALUATED until resolved.
+Copper overlays, component meshes and absent models cannot prove solid clearance. Use
+verified component solids or clearly identified conservative envelopes for those checks.
+
+[SolidCraft KiCad import](https://github.com/tangency-labs/solidcraft/blob/v0.75.0/docs/kicad-import.md)
+
 ## PCB export and placement
 
 For an existing KiCad 9/10 board, inspect `kicad-cli version` and `kicad-cli pcb
