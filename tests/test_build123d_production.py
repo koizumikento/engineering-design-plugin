@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_PYTHON = REPO_ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+RUNTIME_PYTHON = Path(sys.executable)
 RUNNER = REPO_ROOT / "scripts" / "cad_runner.py"
 INSPECT = REPO_ROOT / "scripts" / "cad_inspect.py"
 EXAMPLE = (
@@ -37,7 +38,7 @@ PRODUCTION_MODELS = [
 class Build123dProductionTests(unittest.TestCase):
     def test_committed_runtime_and_contract_exist(self) -> None:
         pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('"build123d==0.11.1"', pyproject)
+        self.assertIn('"build123d==0.12.0"', pyproject)
         self.assertNotIn('"cadquery>=', pyproject)
         self.assertTrue((REPO_ROOT / "uv.lock").is_file())
         self.assertTrue(RUNNER.is_file())
@@ -70,10 +71,6 @@ class Build123dProductionTests(unittest.TestCase):
                     offenders.append(str(path.relative_to(REPO_ROOT)))
         self.assertEqual(offenders, [])
 
-    @unittest.skipUnless(
-        RUNTIME_PYTHON.is_file(),
-        "root build123d runtime is not synced",
-    )
     def test_example_exports_and_reimports_with_expected_placement(self) -> None:
         with tempfile.TemporaryDirectory(prefix="str232-build123d-") as directory:
             output = Path(directory)
@@ -141,10 +138,6 @@ class Build123dProductionTests(unittest.TestCase):
             self.assertTrue(provenance["matches"]["runtime"])
             self.assertTrue(provenance["matches"]["units"])
 
-    @unittest.skipUnless(
-        RUNTIME_PYTHON.is_file(),
-        "root build123d runtime is not synced",
-    )
     def test_all_production_models_export_and_reimport(self) -> None:
         for model in PRODUCTION_MODELS:
             with self.subTest(model=model.relative_to(REPO_ROOT)):
@@ -171,10 +164,6 @@ class Build123dProductionTests(unittest.TestCase):
                     self.assertTrue(report["step_reimport"]["valid"])
                     self.assertTrue(report["expectations"]["passed"])
 
-    @unittest.skipUnless(
-        RUNTIME_PYTHON.is_file(),
-        "root build123d runtime is not synced",
-    )
     def test_step_preview_smoke(self) -> None:
         with tempfile.TemporaryDirectory(prefix="str229-preview-") as directory:
             output = Path(directory)

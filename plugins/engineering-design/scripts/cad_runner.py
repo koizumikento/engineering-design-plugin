@@ -8,6 +8,7 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import platform
 import sys
 from pathlib import Path
@@ -130,6 +131,8 @@ def _check_number(
     expected: float,
     tolerance: float,
 ) -> None:
+    if not all(math.isfinite(float(v)) for v in (actual, expected)):
+        raise ValueError(f"Non-finite dimension: {name}")
     delta = abs(float(actual) - float(expected))
     checks.append(
         {
@@ -149,10 +152,17 @@ def evaluate_expectations(
 ) -> dict[str, Any]:
     """Evaluate an intentionally small, engine-specific source contract."""
     checks: list[dict[str, Any]] = []
+    unknown = expectations.keys() - {"tolerance_mm", "topology", "bounding_box", "components"}
+    if unknown:
+        raise ValueError(f"Unsupported cad_expectations fields: {sorted(unknown)}")
     tolerance = float(expectations.get("tolerance_mm", 1e-6))
+    if not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("tolerance_mm must be finite and nonnegative")
 
     for key, expected in expectations.get("topology", {}).items():
-        actual = inspection["topology"].get(key)
+        if key not in inspection["topology"] or type(expected) is not int or expected < 0:
+            raise ValueError(f"Invalid topology expectation: {key}={expected!r}")
+        actual = inspection["topology"][key]
         checks.append(
             {
                 "name": f"topology.{key}",
@@ -175,6 +185,11 @@ def evaluate_expectations(
         component["label"]: component for component in inspection["components"]
     }
     for label, expected_component in expectations.get("components", {}).items():
+        unknown = expected_component.keys() - {"position", "bounding_box"}
+        if unknown:
+            raise ValueError(f"Unsupported fields for {label}: {sorted(unknown)}")
+        if sum(item["label"] == label for item in inspection["components"]) > 1:
+            raise ValueError(f"Ambiguous component label: {label}")
         component = components.get(label)
         checks.append(
             {
@@ -204,8 +219,10 @@ def evaluate_expectations(
                 tolerance=tolerance,
             )
 
+    if expectations and not checks:
+        raise ValueError("cad_expectations defines no checks")
     return {
-        "defined": bool(expectations),
+        "defined": bool(checks),
         "passed": all(check["passed"] for check in checks),
         "checks": checks,
     }

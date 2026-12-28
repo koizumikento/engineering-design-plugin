@@ -81,5 +81,5 @@ required gap, numerical tolerance, result, and unsupported checks in the report.
 
 - [KiCad 9 CLI](https://docs.kicad.org/9.0/en/cli/cli.html)
 - [KiCad 10 CLI](https://docs.kicad.org/10.0/en/cli/cli.html)
-- [build123d stable direct API](https://build123d.readthedocs.io/en/stable/direct_api_reference.html) — verified as 0.11.1 on 2026-09-08; confirm the page version before copying an API.
-- [build123d v0.11.1 documentation source](https://github.com/gumyr/build123d/tree/v0.11.1/docs)
+- [build123d stable direct API](https://build123d.readthedocs.io/en/stable/direct_api_reference.html) — confirm the page version before copying an API.
+- [build123d v0.12.0 documentation source](https://github.com/gumyr/build123d/tree/v0.12.0/docs)

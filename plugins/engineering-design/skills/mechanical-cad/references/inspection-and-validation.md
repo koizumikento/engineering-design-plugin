@@ -180,7 +180,7 @@ life, or regulatory compliance.
 
 ## Upstream provenance
 
-Adapted to build123d 0.11.1 and this repository's runner from:
+Adapted to build123d 0.12.0 and this repository's runner from:
 
 - [text-to-cad inspection and validation](https://github.com/earthtojake/text-to-cad/blob/fdbb4b4fb62d95ae298cfe9a46fdc7092bdaf423/skills/cad/references/inspection-and-validation.md)
 - [text-to-cad inspect implementation](https://github.com/earthtojake/text-to-cad/tree/fdbb4b4fb62d95ae298cfe9a46fdc7092bdaf423/skills/cad/scripts/inspect)

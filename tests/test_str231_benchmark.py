@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -12,7 +13,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_ROOT = REPO_ROOT / "pocs" / "build123d-migration" / "benchmark"
-POC_PYTHON = BENCHMARK_ROOT.parent / ".venv" / "bin" / "python"
+POC_ENV = Path(os.environ.get("ENGINEERING_POC_ENV", BENCHMARK_ROOT.parent / ".venv"))
+POC_PYTHON = POC_ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 sys.path.insert(0, str(BENCHMARK_ROOT / "scripts"))
 
 from benchmark_common import validate_manifest  # noqa: E402

@@ -1,11 +1,13 @@
 ---
 name: circuit-design
-description: Use when creating or changing SKiDL circuits, generating BOM/ERC or KiCad schematics, or analyzing circuit behavior. Do not use for PCB layout or requirements-only work.
+description: Use when creating or changing SKiDL circuits, generating BOM/ERC or KiCad schematics, or analyzing circuit behavior. Use pcb-design for physical placement, routing or manufacturing outputs.
 ---
 
 # Circuit Design with SKiDL
 
 Deliver requested circuit artifacts and evidence using the locked Python 3.11/SKiDL runtime. Paths are relative to the repository or installed package root.
+
+For bundled Python commands, run from the package root with uv >= 0.13.5 and its locked Python 3.11 environment. If Windows picks an older uv, use `Get-Command uv -All` and invoke a compatible executable by path. Keep user inputs and outputs outside the package.
 
 ## Choose the work
 
@@ -14,6 +16,8 @@ Deliver requested circuit artifacts and evidence using the locked Python 3.11/SK
 | Logical circuit, BOM, ERC | `references/skidl-api.md`; `references/circuit-patterns.md` for the circuit class | Source, BOM/summary, ERC, electrical acceptance checks |
 | KiCad schematic or PCB handoff | Also `references/kicad-workflow.md` | Fresh schematic/sheets, independent KiCad ERC, connectivity/BOM comparison, visual review |
 | Circuit analysis | `references/spice-guide.md`; SKiDL reference if changing connectivity | Required analyses, sourced models, measurements versus criteria |
+
+For a board handoff identify symbol pin → footprint pad → net, exposed and hidden supplies, connector viewing direction and assembly variant. Check shared buses for address collisions, voltage, combined pull-ups, boot states and reserved pins. Hand off the verified schematic and project to pcb-design. A BOM or ERC alone cannot establish layout readiness.
 
 Generate schematics, legacy netlists, or simulations only when needed for the requested deliverable. BOM/ERC-only work does not require KiCad export.
 

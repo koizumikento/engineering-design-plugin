@@ -4,7 +4,7 @@
 
 - SKiDL Python: logical connectivity, hierarchy, parameterization.
 - generated `.kicad_sch` / `.kicad_pro`: human review and PCB handoff.
-- `.kicad_pcb`: layout/fabrication source when PCB work begins; this skill does not generate or certify layout.
+- `.kicad_pcb`: layout/fabrication source when PCB work begins; use pcb-design for placement, routing, DRC, Gerber and drill output.
 
 Generated KiCad filesを手編集する場合は、SKiDLへ戻す方法またはKiCadを以後の正本に切り替える決定を記録する。二重編集を放置しない。
 
@@ -29,6 +29,8 @@ uv run python skills/circuit-design/scripts/kicad_sch_export.py input.py -o outp
 ```
 
 ## Independent KiCad checks
+
+SKiDLのERC合格や回路図生成の終了コード0だけでは、KiCadの電源駆動チェックやシンボルの一致を保証できない。外部電源の供給元とピン種別を確かめ、ライブラリ差分はピン番号・種別・向き・定義を照合する。警告を消す目的だけで電源フラグを追加しない。
 
 KiCad 9/10 CLIはschematic ERCとBOM exportを直接提供する。使用版を `kicad-cli version` で確認する。
 
